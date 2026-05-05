@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusa NPI Report: Cosmetic Lighting Yield Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Slate Gray (Background), Teal (Primary Action/Success), Amber (Risk/Warnings), Navy Blue (Headers) -->
+    <!-- Application Structure Plan: A side-navigation SPA dashboard designed for a Senior NPI PM and executive stakeholders. It uses a linear reading flow but allows non-linear navigation via the sidebar. This structure was chosen to separate the complex engineering problem into distinct, digestible modules (Camera Analysis, Sensor Alternatives, Physical Design, Supply Chain, UX) while maintaining the overarching narrative of solving the 1.5 vs 1.6 brightness ratio dilemma. Interactive tabs, charts, and expandable decision trees keep the user engaged and focused on data-driven decision making. -->
+    <!-- Visualization & Content Choices: 
+         - Mod 1 Cycle Time -> Donut Chart -> Highlights UPH bottleneck of Camera -> JS Chart.js.
+         - Mod 2 PD vs Camera -> Interactive Tabs/CSS Grid -> Enables deep technical dive without overwhelming initial view -> Vanilla JS.
+         - Mod 4 TCO -> Line Chart -> Compares CAPEX vs BOM cost over volume to show Break-even -> JS Chart.js.
+         - Mod 5 UX Perception -> Bar Chart -> Visualizes Weber-Fechner detection threshold simulation -> JS Chart.js.
+         - Action Plan -> Interactive Step Flow -> Guides PM through Go/No-Go logic -> HTML/CSS/JS.
+         - CONFIRMING NO SVG used. NO Mermaid JS used. All icons are Unicode. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 380px; }
+        }
+        .nav-link.active { background-color: #0f766e; color: white; font-weight: 600; }
+        .tab-btn.active { border-bottom: 2px solid #0f766e; color: #0f766e; font-weight: 600; }
+        .step-card { transition: all 0.3s ease; }
+        .step-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .hidden-content { display: none; }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 sticky top-0 md:h-screen overflow-y-auto">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold text-white tracking-tight">Project Nusa</h1>
+            <p class="text-sm mt-2 text-slate-400">NPI Engineering Report</p>
+            <div class="mt-4 px-2 py-1 bg-amber-500/20 text-amber-400 text-xs rounded border border-amber-500/30 uppercase tracking-wider font-semibold">
+                Status: EVT/DVT Blocked
+            </div>
+        </div>
+        <nav class="mt-2 flex flex-col gap-1 px-4 pb-6">
+            <button onclick="nav('overview')" class="nav-link active text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">📍 Context & Overview</button>
+            <button onclick="nav('mod1')" class="nav-link text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">📷 Mod 1: Camera Trap</button>
+            <button onclick="nav('mod2')" class="nav-link text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">💡 Mod 2: Non-Visual Alternatives</button>
+            <button onclick="nav('mod3')" class="nav-link text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">🛠️ Mod 3: Physical Limits</button>
+            <button onclick="nav('mod4')" class="nav-link text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">📉 Mod 4: Supply Chain & TCO</button>
+            <button onclick="nav('mod5')" class="nav-link text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">👁️ Mod 5: UX & Perception</button>
+            <button onclick="nav('action')" class="nav-link text-left px-4 py-3 rounded-md hover:bg-slate-800 transition text-sm">🚀 Action Plan</button>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-6 lg:p-12 overflow-y-auto w-full">
+        <div id="overview" class="section-content block max-w-5xl mx-auto">
+            <div class="border-l-4 border-teal-600 pl-4 mb-8">
+                <h2 class="text-3xl font-bold text-slate-800">Core Dilemma: Yield Crisis of the Nusa 2-Section Indicator</h2>
+                <p class="text-slate-500 mt-2">DPI User Case | Tolerance Stack-up | Inter-icon Uniformity</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                <p class="text-slate-700 leading-relaxed mb-4">
+                    The Nusa project is currently in the critical EVT/DVT transition phase. The design of the 2-section pill-shaped LED indicator has led to severe Tolerance Stack-up: <strong>LED Intensity (±11%) + Driver Current (±10%) + Light Pipe Assembly & Diffuser Material (±20%)</strong>.
+                </p>
+                <div class="flex flex-col md:flex-row gap-4 mt-6">
+                    <div class="flex-1 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <div class="text-sm font-semibold text-slate-500 uppercase">Monte Carlo Simulation</div>
+                        <div class="text-3xl font-bold text-amber-600 mt-1">&gt; 1.6 Ratio</div>
+                        <div class="text-sm text-slate-600 mt-2">Low-probability extreme inter-icon brightness ratio</div>
+                    </div>
+                    <div class="flex-1 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <div class="text-sm font-semibold text-slate-500 uppercase">QA Acceptance Criteria</div>
+                        <div class="text-3xl font-bold text-teal-600 mt-1">1.5 Ratio</div>
+                        <div class="text-sm text-slate-600 mt-2">Current red line for Quality & Design teams</div>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-red-50 text-red-800 rounded-lg text-sm border border-red-100">
+                    ⚠️ <strong>Management Proposal:</strong> Introduce an "Online Brightness Calibration Test By Camera" to salvage yields failing the 1.5 standard. As a Senior PM, this report thoroughly dissects the risks of this proposal and offers superior alternatives based on TCO.
+                </div>
+            </div>
+        </div>
+
+        <div id="mod1" class="section-content hidden max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 1: Feasibility and Cost Traps of Online Camera Calibration</h2>
+            <div class="bg-teal-50 border-l-4 border-teal-600 p-4 mb-8">
+                <h3 class="font-bold text-teal-900">Executive Summary</h3>
+                <p class="text-teal-800 text-sm mt-1">While an online camera system seems capable of resolving absolute precision, it creates a <strong>fatal bottleneck</strong> in a high-speed production line (UPH=300). The hidden maintenance costs and algorithm processing time far outweigh the direct benefits, making it a classic case of "Over-engineering".</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-semibold text-slate-800 mb-3">1. Industry Standards vs. Reality</h4>
+                    <p class="text-sm text-slate-600 mb-4">In mass production for top-tier peripherals (e.g., Logitech/Apple), area scan cameras (AOI/Machine Vision) are typically only used for <strong>Color Calibration (Cx/Cy)</strong> or <strong>verifying LED presence</strong>. Precisely comparing absolute brightness (distinguishing the minute grayscale difference between 1.5 and 1.6) is highly susceptible to ambient light leakage, camera Gamma values, and lens vignetting. It requires complex HDR algorithms, which are highly immature for consumer electronics assembly lines.</p>
+                    
+                    <h4 class="font-semibold text-slate-800 mb-3">2. Fatal Drag on UPH</h4>
+                    <p class="text-sm text-slate-600 mb-2">With a target UPH of 300, the Takt Time must be strictly controlled within <strong>12 seconds/unit</strong>.</p>
+                    <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1 mb-4">
+                        <li>Fixture entering darkroom & stabilizing: ~2.0s</li>
+                        <li>Camera multi-exposure capture (HDR to avoid overexposure): ~1.5s</li>
+                        <li>Grayscale integration & algorithm comparison: ~1.0s</li>
+                        <li>Writing calibration value to MCU & secondary verification: ~3.0s</li>
+                    </ul>
+                    <p class="text-sm font-semibold text-red-600">The estimated total Process Time is 7.5s, consuming 62.5% of the Takt Time, leaving almost zero buffer for line fluctuations.</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-semibold text-slate-800 text-center mb-2">Process Time Breakdown (Takt Time = 12s)</h4>
+                    <div class="chart-container">
+                        <canvas id="uphChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mod2" class="section-content hidden max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 2: "Non-Visual" Alternative Testing Strategies (Core Recommendation)</h2>
+            <div class="bg-teal-50 border-l-4 border-teal-600 p-4 mb-6">
+                <h3 class="font-bold text-teal-900">Executive Summary</h3>
+                <p class="text-teal-800 text-sm mt-1">Abandoning megapixel area scan cameras in favor of a "point metering" approach using <strong>Dual-Channel Photodiodes (PD) or Light-to-Digital Converters</strong> is the optimal engineering solution. This compresses testing time from 7.5s to under 1s and slashes hardware costs from $2000 to $50, perfectly balancing UPH and precision.</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex gap-4 border-b border-slate-200 mb-4">
+                    <button onclick="switchTab('p1')" id="btn-p1" class="tab-btn active pb-2 text-sm font-semibold">Implementation Details</button>
+                    <button onclick="switchTab('p2')" id="btn-p2" class="tab-btn pb-2 text-sm font-semibold text-slate-500">Sensor Comparison</button>
+                </div>
+
+                <div id="tab-p1" class="tab-content block">
+                    <h4 class="font-bold text-slate-800 mb-4">Architecture of an Online Differential Metering System based on the TSL2591 Array</h4>
+                    <p class="text-sm text-slate-600 mb-4">Since we only care about the "brightness ratio between two channels," we are measuring illuminance (Lux or µW/cm²) in radiometry, not complex image features. We don't need to *see* it; we just need to *quantify* it.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                            <div class="text-2xl mb-2">🛠️</div>
+                            <h5 class="font-bold text-sm text-slate-800">1. Physical Fixture Coupling</h5>
+                            <p class="text-xs text-slate-600 mt-2">Discard the large darkroom. Design a custom pneumatic press fixture equipped with two independent <strong>black silicone boots</strong> at the front. During testing, these boots press tightly against the two indicator areas on the mouse shell, creating absolutely isolated micro-darkrooms, completely eliminating crosstalk and ambient light interference.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                            <div class="text-2xl mb-2">⚡</div>
+                            <h5 class="font-bold text-sm text-slate-800">2. Sensor Selection & Layout</h5>
+                            <p class="text-xs text-slate-600 mt-2">Embed an ams TSL2591 (High Dynamic Range Light-to-Digital Converter, integrating dual photodiodes and ADC) at the top of each silicone boot. The two sensors are connected via an I2C bus to a microcontroller (e.g., STM32) inside the test fixture.</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded border border-slate-200">
+                            <div class="text-2xl mb-2">💻</div>
+                            <h5 class="font-bold text-sm text-slate-800">3. Calibration Algorithm Logic</h5>
+                            <p class="text-xs text-slate-600 mt-2">The MCU reads the Lux values of Ch1 and Ch2 via I2C at a 10ms cycle. Calculate Ratio = Max(Ch1, Ch2) / Min(Ch1, Ch2). If Ratio > 1.5, the test software sends real-time PWM dimming compensation commands to the mouse MCU via USB HID protocol to dim the brighter channel, passing the unit after closed-loop verification.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-p2" class="tab-content hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="px-4 py-3 font-semibold">Dimension</th>
+                                    <th class="px-4 py-3 font-semibold">Machine Vision Camera</th>
+                                    <th class="px-4 py-3 font-semibold text-teal-700">Dual-Channel PD Sensor (Recommended)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="px-4 py-3 font-medium text-slate-800">Response & Processing Speed</td>
+                                    <td class="px-4 py-3 text-slate-600">Extremely slow (>1000ms), requires integration and complex algorithms</td>
+                                    <td class="px-4 py-3 font-semibold text-teal-600">Extremely fast (<20ms), direct hardware ADC output</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-medium text-slate-800">Hardware CAPEX</td>
+                                    <td class="px-4 py-3 text-slate-600">Expensive ($2000 - $5000 / station)</td>
+                                    <td class="px-4 py-3 font-semibold text-teal-600">Extremely low (<$50 / station)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-medium text-slate-800">Ability to Distinguish 1.5 vs 1.6</td>
+                                    <td class="px-4 py-3 text-red-500">Poor. CMOS overexposes easily, requires multiple exposure fitting</td>
+                                    <td class="px-4 py-3 font-semibold text-teal-600">Extremely high. Photometers offer excellent optical-electrical linearity</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-medium text-slate-800">Integration Difficulty</td>
+                                    <td class="px-4 py-3 text-slate-600">Requires bulky darkrooms and anti-vibration tables</td>
+                                    <td class="px-4 py-3 font-semibold text-teal-600">Requires only localized silicone coupling; no anti-vibration needed, small footprint</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mod3" class="section-content hidden max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 3: Physical Limits: Squeezing the ±20% Tolerance</h2>
+            <div class="bg-teal-50 border-l-4 border-teal-600 p-4 mb-6">
+                <h3 class="font-bold text-teal-900">Executive Summary</h3>
+                <p class="text-teal-800 text-sm mt-1">Software calibration should be a last resort. True NPI practice dictates eliminating tolerances during the DFM phase through tooling and assembly processes. We recommend upgrading the light pipe assembly from "foam + adhesive" to dual-shot injection or UV dispensing to physically prevent variations in light loss.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                    <div class="text-3xl mb-3 text-slate-700">⚙️</div>
+                    <h4 class="font-bold text-slate-800 mb-2">Automation and Process Replacement in Assembly</h4>
+                    <p class="text-sm text-slate-600 mb-3">A significant portion of the ±20% tolerance stems from <strong>uneven compression of the Black Foam</strong> and <strong>Mylar tape placement offset</strong>. Manual application inevitably leaves microscopic gaps leading to light leakage.</p>
+                    <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1">
+                        <li><strong>Introduce Automated Mating Machines:</strong> Incorporate CCD visual positioning to ensure Mylar X/Y axis offset is within ±0.05mm.</li>
+                        <li><strong>UV Liquid Dispensing:</strong> Explore using black UV curable adhesive instead of black foam. Dispensing ensures 100% conformal contact with curved surfaces, eliminating optical stress caused by assembly pressure.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                    <div class="text-3xl mb-3 text-slate-700">🔬</div>
+                    <h4 class="font-bold text-slate-800 mb-2">Fundamental Solutions via Tooling and Injection</h4>
+                    <p class="text-sm text-slate-600 mb-3">Optical components should rely on molding tolerances, not assembly tolerances.</p>
+                    <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1">
+                        <li><strong>Dual-shot Injection:</strong> As noted in the report (e.g., PC (transparent) + ABS (opaque)), the first shot is transparent, and the second directly encapsulates it with a blackout layer. This reduces tolerances from assembly levels (±0.1mm) to molding levels (±0.02mm).</li>
+                        <li><strong>Optical Texturing:</strong> Apply a VDI texture to the bottom of the Top Panel or the top of the light pipe via EDM. This creates strong Lambertian scattering, utilizing physical optics to blur the light spot and directly mask underlying illuminance inconsistencies.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="mod4" class="section-content hidden max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 4: Supply Chain Risk Transfer (TCO Analysis)</h2>
+            <div class="bg-teal-50 border-l-4 border-teal-600 p-4 mb-6">
+                <h3 class="font-bold text-teal-900">Executive Summary</h3>
+                <p class="text-teal-800 text-sm mt-1">Requesting a ±5% Custom Bin from the supplier transfers risk upstream. A Total Cost of Ownership (TCO) break-even analysis reveals that for production volumes below 1.5 million units, increasing the BOM cost per LED is far more economical than investing in production line testing stations.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                    <h4 class="font-semibold text-slate-800 mb-4">Qualitative TCO Break-even Analysis</h4>
+                    <p class="text-sm text-slate-600 mb-3"><strong>Plan A: Test Station Investment (CAPEX + OPEX)</strong><br>Includes fixtures, PD sensors, test station PCs, light shields, and the cost of false rejects/retests due to poor calibration. High fixed costs, extremely low marginal cost as volume increases.</p>
+                    <p class="text-sm text-slate-600 mb-3"><strong>Plan B: Increase LED BOM Cost</strong><br>Require the supplier to perform 100% narrow binning (±5%). BOM cost increases by approximately $0.03 per LED. Pure variable cost, scales linearly with volume.</p>
+                    <div class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded text-sm text-slate-700">
+                        <strong>Conclusion:</strong> Since Nusa is a premium SKU with a projected Life Time Value (LTV) around 1M units, requesting a narrow bin directly from the supplier (an additional $30k in BOM) is the optimal project management strategy (Risk Transfer), avoiding the complexities of production line validation.
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-semibold text-slate-800 text-center mb-2">TCO Break-even: CAPEX vs BOM Cost</h4>
+                    <div class="chart-container">
+                        <canvas id="tcoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mod5" class="section-content hidden max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 5: User Perception (PUX) & Standard Compromise</h2>
+            <div class="bg-teal-50 border-l-4 border-teal-600 p-4 mb-6">
+                <h3 class="font-bold text-teal-900">Executive Summary</h3>
+                <p class="text-teal-800 text-sm mt-1">Quality standards should serve User Experience (UX), not arbitrary numbers. Based on the Weber-Fechner Law, humans are highly insensitive to minor differences in diffused light. A scientific A/B blind test provides the data needed to push Quality and Design to relax the standard from 1.5 to 1.6, fundamentally resolving the engineering dilemma.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-semibold text-slate-800 mb-3">The Weber-Fechner Law</h4>
+                    <p class="text-sm text-slate-600 mb-4">This law states that the subjective sensation is proportional to the logarithm of the stimulus intensity ($S = k \cdot \log I$). While 1.5 and 1.6 differ numerically by 6.6%, the logarithmic difference of illuminance entering the eye—especially after diffusion by the Logi Satin Matte material—is minuscule. Furthermore, since the light areas are separated in the pill shape lacking a sharp contrasting edge, the human eye's Contrast Sensitivity Function (CSF) drops sharply in this scenario.</p>
+                    
+                    <h4 class="font-semibold text-slate-800 mb-3">The PM Strategy: Blind Test Design</h4>
+                    <p class="text-sm text-slate-600 mb-2">Design a double-blind test to prove to management that 1.6 is Acceptable:</p>
+                    <ol class="text-sm text-slate-600 list-decimal pl-5 space-y-1 mb-4">
+                        <li>Prepare 5 prototype groups with brightness ratios of: 1.0 (control), 1.3, 1.5, 1.6, and 1.8.</li>
+                        <li>Recruit 30 unaware typical users (non-optical engineers) to test under normal office lighting (300 Lux).</li>
+                        <li>Ask: "Do you notice a difference in brightness between these two indicators?"</li>
+                        <li>Objective: Prove that the "Detection Rate" between 1.5 and 1.6 is statistically insignificant (p-value > 0.05).</li>
+                    </ol>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-semibold text-slate-800 text-center mb-2">Expected Blind Test Data (Detection Threshold)</h4>
+                    <div class="chart-container">
+                        <canvas id="puxChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-500 mt-2">The detection rate spikes only when the ratio reaches 1.8 (JND threshold).</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="action" class="section-content hidden max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">🚀 2-Week Risk Mitigation Action Plan</h2>
+            
+            <p class="text-slate-600 mb-8">As the NPI PM, here is the roadmap for Go/No-Go decision making. Click steps to expand details.</p>
+
+            <div class="flex flex-col gap-4">
+                
+                <div class="step-card bg-white border border-slate-200 rounded-lg shadow-sm cursor-pointer" onclick="toggleStep('step1')">
+                    <div class="p-4 flex justify-between items-center border-l-4 border-amber-500">
+                        <div class="font-bold text-slate-800"><span class="text-amber-500 mr-2">Phase 1 (Day 1-3):</span> Execute Blind Test & Negotiate Standards</div>
+                        <div class="text-slate-400">▼</div>
+                    </div>
+                    <div id="step1" class="hidden-content p-4 border-t border-slate-100 text-sm text-slate-600 bg-slate-50">
+                        <strong>Action:</strong> Partner with UX Researchers to execute the 30-person blind test outlined in Mod 5. Present data to Quality/ID teams.<br><br>
+                        <strong>Decision 🔴:</strong> If the detection rate for 1.6 is below 5% -> Force Spec change to 1.6. Issue closed. Project Go.<br>
+                        <strong>Decision 🟢:</strong> If ID rigidly insists on 1.5 -> Proceed to Phase 2.
+                    </div>
+                </div>
+
+                <div class="step-card bg-white border border-slate-200 rounded-lg shadow-sm cursor-pointer" onclick="toggleStep('step2')">
+                    <div class="p-4 flex justify-between items-center border-l-4 border-blue-500">
+                        <div class="font-bold text-slate-800"><span class="text-blue-500 mr-2">Phase 2 (Day 4-7):</span> Validate Sensor Downgrade (Mod 2)</div>
+                        <div class="text-slate-400">▼</div>
+                    </div>
+                    <div id="step2" class="hidden-content p-4 border-t border-slate-100 text-sm text-slate-600 bg-slate-50">
+                        <strong>Action:</strong> Veto the industrial camera proposal. Instruct TE (Test Engineering) to purchase TSL2591 eval boards and build a simple "PD silicone boot" demo within 3 days.<br><br>
+                        <strong>Validation Metrics:</strong> GR&R precision at the 1.5 boundary, and test cycle time < 1 second.<br>
+                        <strong>Decision 🔴:</strong> If PD GR&R passes -> Adopt PD solution, develop fixture. Project Go.<br>
+                        <strong>Decision 🟢:</strong> If PD fails -> Proceed to Phase 3 (Supply Chain).
+                    </div>
+                </div>
+
+                <div class="step-card bg-white border border-slate-200 rounded-lg shadow-sm cursor-pointer" onclick="toggleStep('step3')">
+                    <div class="p-4 flex justify-between items-center border-l-4 border-teal-600">
+                        <div class="font-bold text-slate-800"><span class="text-teal-600 mr-2">Phase 3 (Day 8-14):</span> Supply Chain & Physical Process Resolution</div>
+                        <div class="text-slate-400">▼</div>
+                    </div>
+                    <div id="step3" class="hidden-content p-4 border-t border-slate-100 text-sm text-slate-600 bg-slate-50">
+                        <strong>Action A:</strong> Sourcing initiates negotiations for a ±5% narrow Bin LED quote. Submit TCO report for finance approval.<br>
+                        <strong>Action B:</strong> ME (Mechanical Engineering) reviews Black Foam assembly, testing automated CCD placement or dual-shot injection samples.<br><br>
+                        <strong>Final Decision:</strong> Weigh the increased BOM cost against tooling modification fees to choose the cheapest physical tolerance elimination method. Reject any camera solution that risks UPH.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // App State
+        let currentSection = 'overview';
+
+        // Functional Navigation
+        function nav(sectionId) {
+            // Hide all
+            document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active', 'font-semibold', 'bg-slate-800', 'text-white'));
+            
+            // Show target
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update nav styles
+            const activeBtn = Array.from(document.querySelectorAll('.nav-link')).find(btn => btn.getAttribute('onclick').includes(sectionId));
+            if(activeBtn) {
+                activeBtn.classList.add('active', 'font-semibold', 'bg-slate-800', 'text-white');
+            }
+
+            // Trigger chart animations if needed
+            if(sectionId === 'mod1' && !uphChartRendered) renderUphChart();
+            if(sectionId === 'mod4' && !tcoChartRendered) renderTcoChart();
+            if(sectionId === 'mod5' && !puxChartRendered) renderPuxChart();
+        }
+
+        // Module 2 Tabs
+        function switchTab(tabId) {
+            document.getElementById('tab-p1').classList.add('hidden');
+            document.getElementById('tab-p2').classList.add('hidden');
+            document.getElementById('btn-p1').classList.remove('active', 'border-b-2', 'border-teal-600', 'text-teal-600');
+            document.getElementById('btn-p2').classList.remove('active', 'border-b-2', 'border-teal-600', 'text-teal-600');
+            
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active', 'border-b-2', 'border-teal-600', 'text-teal-600');
+            
+            if(tabId === 'p2') {
+                document.getElementById('btn-p1').classList.add('text-slate-500');
+            } else {
+                document.getElementById('btn-p2').classList.add('text-slate-500');
+            }
+        }
+
+        // Action Plan Accordion
+        function toggleStep(stepId) {
+            const el = document.getElementById(stepId);
+            if(el.classList.contains('hidden-content')) {
+                el.classList.remove('hidden-content');
+            } else {
+                el.classList.add('hidden-content');
+            }
+        }
+
+        // Charts Initialization State
+        let uphChartRendered = false;
+        let tcoChartRendered = false;
+        let puxChartRendered = false;
+
+        // Chart 1: UPH Breakdown (Doughnut)
+        function renderUphChart() {
+            const ctx = document.getElementById('uphChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Camera Algorithm (7.5s - Bottleneck)', 'Manual Load/Unload (2s)', 'Other Testing (2.5s)', 'Remaining Takt (0s)'],
+                    datasets: [{
+                        data: [7.5, 2, 2.5, 0],
+                        backgroundColor: ['#ef4444', '#94a3b8', '#0f766e', '#f1f5f9'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12 } },
+                        tooltip: { callbacks: { label: function(context) { return context.label + ': ' + context.raw + ' s'; } } }
+                    }
+                }
+            });
+            uphChartRendered = true;
+        }
+
+        // Chart 2: TCO Break-even (Line)
+        function renderTcoChart() {
+            const ctx = document.getElementById('tcoChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['0', '250K', '500K', '750K', '1M', '1.5M'],
+                    datasets: [
+                        {
+                            label: 'Plan A: Camera Station CAPEX ($)',
+                            data: [20000, 22000, 24000, 26000, 28000, 32000],
+                            borderColor: '#ef4444',
+                            tension: 0.1,
+                            fill: false
+                        },
+                        {
+                            label: 'Plan B: Narrow Bin BOM ($0.03/ea)',
+                            data: [0, 7500, 15000, 22500, 30000, 45000],
+                            borderColor: '#0f766e',
+                            tension: 0.1,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Total Cost (USD)' } },
+                        x: { title: { display: true, text: 'Production Volume' } }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+            tcoChartRendered = true;
+        }
+
+        // Chart 3: UX Perception (Bar)
+        function renderPuxChart() {
+            const ctx = document.getElementById('puxChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['1.0 Ratio', '1.3 Ratio', '1.5 Ratio', '1.6 Ratio', '1.8 Ratio'],
+                    datasets: [{
+                        label: 'Probability of Detecting Difference (%)',
+                        data: [5, 8, 12, 14, 65],
+                        backgroundColor: ['#cbd5e1', '#cbd5e1', '#0f766e', '#f59e0b', '#ef4444'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Detection Rate (%)' } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: function(context) { return context.raw + '% Detection Rate'; } } }
+                    }
+                }
+            });
+            puxChartRendered = true;
+        }
+
+        // Initialize default route
+        nav('overview');
+
+    </script>
+</body>
+</html>
